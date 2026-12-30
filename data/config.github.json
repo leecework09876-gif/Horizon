@@ -1,18 +1,30 @@
 {
   "ai": {
-    "provider": "deepseek",
-    "model": "deepseek-v4-flash",
-    "base_url": "https://api.deepseek.com",
-    "api_key_env": "DEEPSEEK_API_KEY",
+    "models": [
+      {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "api_key_env": "GOOGLE_API_KEY"
+      },
+      {
+        "provider": "gemini",
+        "model": "gemini-3.1-flash-lite",
+        "api_key_env": "GOOGLE_API_KEY"
+      },
+      {
+        "provider": "gemini",
+        "model": "gemini-3.6-flash",
+        "api_key_env": "GOOGLE_API_KEY"
+      }
+    ],
     "temperature": 0.3,
     "max_tokens": 8192,
-    "throttle_sec": 1,
+    "throttle_sec": 4.5,
     "languages": [
-      "zh",
-      "en"
+      "zh"
     ],
-    "analysis_concurrency": 5,
-    "enrichment_concurrency": 5
+    "analysis_concurrency": 1,
+    "enrichment_concurrency": 1
   },
   "processing": {
     "profiles_dir": "profiles",
@@ -23,11 +35,11 @@
         "topic_dedup": true
       },
       "tech-blog": {
-        "threshold": 4.0,
+        "threshold": 5.0,
         "topic_dedup": false
       },
       "finance-news": {
-        "threshold": 7.0,
+        "threshold": 6.5,
         "topic_dedup": true
       }
     }
@@ -48,20 +60,6 @@
         "profile": "tech-news"
       },
       {
-        "type": "repo_releases",
-        "owner": "sgl-project",
-        "repo": "sglang",
-        "enabled": true,
-        "profile": "tech-news"
-      },
-      {
-        "type": "repo_releases",
-        "owner": "triton-lang",
-        "repo": "triton",
-        "enabled": true,
-        "profile": "tech-news"
-      },
-      {
         "type": "trending",
         "enabled": true,
         "category": "github-trending",
@@ -70,8 +68,8 @@
     ],
     "hackernews": {
       "enabled": true,
-      "fetch_top_stories": 30,
-      "min_score": 150,
+      "fetch_top_stories": 20,
+      "min_score": 180,
       "profile": "tech-news"
     },
     "rss": [
@@ -91,14 +89,6 @@
         "content_extractor": "trafilatura"
       },
       {
-        "name": "Sean Goedecke",
-        "url": "https://www.seangoedecke.com/rss.xml",
-        "enabled": true,
-        "category": "software-engineering",
-        "profile": "tech-blog",
-        "content_extractor": "trafilatura"
-      },
-      {
         "name": "CNBC Finance",
         "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664",
         "enabled": true,
@@ -112,15 +102,18 @@
         "enabled": true,
         "category": "semiconductors",
         "profile": "tech-news"
-      },
-      {
-        "name": "LWN.net",
-        "url": "https://lwn.net/headlines/full_text?key=${LWN_KEY}",
-        "enabled": true,
-        "category": "linux-kernel",
-        "profile": "tech-news"
       }
     ],
+    "google_news": {
+      "enabled": true,
+      "query": "A股 OR 美股 OR 科技巨头 OR 央行 OR 财报",
+      "language": "zh-CN",
+      "country": "CN",
+      "ceid": "CN:zh-Hans",
+      "max_results": 25,
+      "category": "finance",
+      "profile": "finance-news"
+    },
     "reddit": {
       "enabled": true,
       "subreddits": [
@@ -144,7 +137,7 @@
         }
       ],
       "users": [],
-      "fetch_comments": 10
+      "fetch_comments": 5
     },
     "telegram": {
       "enabled": true,
@@ -162,15 +155,27 @@
     "time_window_hours": 24
   },
   "digest": {
-    "max_items": null,
+    "max_items": 18,
+    "group_by": "profile",
     "profile_order": [
+      "finance-news",
       "tech-news",
-      "tech-blog",
-      "finance-news"
+      "tech-blog"
     ],
-    "category_groups": {},
+    "category_groups": {
+      "finance": {
+        "name": "财经与市场",
+        "limit": 8,
+        "categories": ["finance-news"]
+      },
+      "tech": {
+        "name": "AI 与科技",
+        "limit": 10,
+        "categories": ["tech-news", "tech-blog"]
+      }
+    },
     "default_group": "other",
-    "default_group_limit": null
+    "default_group_limit": 3
   },
   "webhook": {
     "enabled": true,
