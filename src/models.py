@@ -784,6 +784,9 @@ class WebhookConfig(BaseModel):
     url_env: Optional[str] = (
         None  # Environment variable name containing the webhook URL
     )
+    secret_env: Optional[str] = (
+        None  # Optional environment variable name containing the webhook signing secret (Feishu/Lark)
+    )
     request_body: Optional[Union[str, dict, list]] = (
         None  # POST body: real JSON object or string with #{key} placeholders; if empty, will use GET
     )

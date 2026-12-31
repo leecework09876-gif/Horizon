@@ -180,6 +180,7 @@
   "webhook": {
     "enabled": true,
     "url_env": "HORIZON_WEBHOOK_URL",
+    "secret_env": "FEISHU_WEBHOOK_SECRET",
     "delivery": "summary_and_items",
     "overview_position": "last",
     "platform": "feishu",

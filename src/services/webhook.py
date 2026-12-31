@@ -1,10 +1,14 @@
 """Webhook notification service for Horizon."""
 
 import asyncio
+import base64
+import hashlib
+import hmac
 import json
 import logging
 import os
 import re
+import time
 from rich.console import Console
 from dataclasses import asdict, dataclass
 from enum import Enum
@@ -350,6 +354,7 @@ class WebhookNotifier:
         if raw_body:
             if isinstance(raw_body, (dict, list)):
                 rendered_obj = _render(raw_body, body_variables)
+                rendered_obj = self._apply_feishu_signature(rendered_obj)
                 body_content = json.dumps(rendered_obj, ensure_ascii=False)
                 content_type = "application/json"
             elif isinstance(raw_body, str) and raw_body.strip():
@@ -357,13 +362,36 @@ class WebhookNotifier:
                 body_content = rendered
                 if _isjson(rendered):
                     try:
-                        json.loads(rendered)
+                        parsed = json.loads(rendered)
+                        signed = self._apply_feishu_signature(parsed)
+                        if signed is not parsed:
+                            body_content = json.dumps(signed, ensure_ascii=False)
                         content_type = "application/json"
                     except json.JSONDecodeError:
                         pass
 
         headers["Content-Type"] = content_type
         return request_url, body_content, headers
+
+    def _apply_feishu_signature(self, payload: Any) -> Any:
+        """Attach Feishu/Lark timestamp and HMAC-SHA256 sign when secret_env is configured."""
+        if (
+            self.config.platform not in {"feishu", "lark"}
+            or not self.config.secret_env
+            or not isinstance(payload, dict)
+        ):
+            return payload
+        secret = os.getenv(self.config.secret_env, "").strip()
+        if not secret:
+            return payload
+        timestamp = str(int(time.time()))
+        string_to_sign = f"{timestamp}\n{secret}"
+        hmac_code = hmac.new(string_to_sign.encode("utf-8"), digestmod=hashlib.sha256).digest()
+        sign = base64.b64encode(hmac_code).decode("utf-8")
+        signed_payload = dict(payload)
+        signed_payload["timestamp"] = timestamp
+        signed_payload["sign"] = sign
+        return signed_payload
 
     def _can_use_feishu_collapsible(self) -> bool:
         """Return whether this notifier should render Feishu collapsible cards."""
